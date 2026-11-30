@@ -123,7 +123,34 @@ Outer screen padding and per-field bottom spacing separate touch targets and lea
 
 When the Save button is pressed on EducationFormPage, GlobalKey<FormState> (_formKey), validator, and validate() work together to verify user input before displaying the summary dialog. The GlobalKey<FormState> uniquely identifies the Form widget across rebuilds and gives the external Save ElevatedButton access to its FormState. Inside the form, each TextFormField defines a validator function that inspects the field's current value and returns either a  error message if a constraint is broken or null if the value is valid. Clicking Save calls _formKey.currentState!.validate(), which runs every validator inside the form, displays any returned error messages beneath their corresponding fields, and returns true only when every input passes so that showDialog() can open the summary AlertDialog
 
+### Assignment 9
+1. Why do we use @JsonSerializable(fieldRename: FieldRename.snake) and @JsonKey(includeToJson: false) instead of sending raw Map<String, dynamic> objects directly from widgets? Explain one bug this prevented or would prevent in your section’s model.
 
+Using @JsonSerializable(fieldRename: FieldRename.snake) and @JsonKey(includeToJson: false) instead of passing raw Map<String, dynamic> objects from widgets enforces compile-time type safety and keeps serialization logic centralized in the Education model. Because Dart uses lowerCamelCase while the Django REST Framework (DRF) API expects snake_case, FieldRename.snake automatically translates every field name during serialization and deserialization without repetitive boilerplate. 
+
+@JsonKey(includeToJson: false) prevents read-only, server-computed, or database-managed fields from being serialized into outgoing POST or PUT request bodies. In the Education model, this prevents a critical bug where sending a raw map or full payload on creation or update could either pass 'dateRange'/'descriptionHeader' in camelCase (causing DRF to ignore them or fail validation) or send client-side values for computed fields like star_count,triggering a 400 Bad Request or attempting to overwrite server-derived engagement and primary-key data.
+
+
+2. Why should the Future passed to FutureBuilder be initialized in initState() instead of directly inside build(), and why should ApiClient throw an ApiException rather than returning null on a non-2xx HTTP response?
+
+The Future passed to a FutureBuilder must be initialized in initState() rather than directly inside build() because Flutter invokes build() repeatedly whenever state updates, parent widgets rebuild, or layout metrics change. Calling an API method like getEducation() inside build() fires a redundant HTTP request on every rebuild and resets the FutureBuilder back to ConnectionState.waiting, causing a plethora of issues including but not limited to, UI flickering, wasted network traffic, and potential infinite rebuild loops. 
+
+Similarly, ApiClient should throw a typed ApiException rather than returning null on non-2xx responses so callers can distinguish between genuine absence of data and HTTP errors like 401 Unauthorized. Throwing an exception preserves the status code and server error message for FutureBuilder (snapshot.hasError) or try/catch blocks to surface meaningful feedback, whereas returning null hides failure causes and risks downstream null-dereference crashes.
+
+3. Compare Django’s SessionAuthentication (from Tutorial 04/07) with DRF’s TokenAuthentication (from Tutorial 10). Why does myportfolio_mobile use TokenAuthentication while keeping SessionAuthentication enabled on the Django backend?
+
+SessionAuthentication stores user session state on the server and identifies clients via a browser-managed sessionid cookie, requiring CSRF token validation on POST, PUT, DELETE to prevent cross-site request forgery. 
+
+In contrast, TokenAuthentication is stateless on the client side: the server stores a key mapped to a user in the database, and the client explicitly attaches Authorization: Token <key> to every request header without relying on cookies or CSRF tokens. myportfolio_mobile uses TokenAuthentication because native Flutter HTTP clients don't manage browser cookie jars or CSRF tokens, and storing a token in secure device storage works cleanly across app restarts. Keeping SessionAuthentication enabled on the Django backend ensures that browser-based interfaces, and any server-rendered web pages—continue to work seamlessly via standard cookie logins.
+
+
+4. Explain the roles of the build (very_good_workflows) and build_apk jobs in your .github/workflows/main.yaml pipeline (including what checks very_good_workflows runs under the hood). Why are *.g.dart files gitignored even though CI needs them to analyze and build the app?
+
+In .github/workflows/main.yaml, the build job uses very_good_workflows as a code-quality gate that checks out the repository, installs packages, and enforces formatting, strict static analysis, and automated tests with coverage checks. 
+
+The build_apk job verifies that the project compiles cleanly into an installable Android binary and uploads the resulting .apk as a workflow artifact for testing. Even though both jobs require generated files like education.g.dart to resolve _$EducationFromJson and _$EducationToJson during analysis and compilation, *.g.dart files are excluded via .gitignore to keep education.dart as the single source of truth, keep pull request diffs clean, and avoid frequent merge conflicts or stale generated code across branches. 
+
+Instead, CI runs dart run build_runner build --delete-conflicting-outputs inside its fresh runner environment before analysis and compilation, deterministically regenerating education.g.dart as needed.
 
 ## AI DISCLOSURE
 
@@ -132,3 +159,6 @@ AI was used minimally for this assignment, only assisting with the hexcode for t
 
 ### Assignment 8
 AI was used minimally for this assignment, only assisting in minor bugfixing and some small parts of implementing flutter for one of my portofolio sections. Otherwise use case is the same or similar to Assignment 7, same model was also used.
+
+### Assignment 9
+AI was used mainly to help with bugfixes and issues related to the CI and Tests as there were a couple persistent issues that would've caused constant rejections when I would try to merge the branch to the main. Otherwise usecase is identical to prior assignments. 
