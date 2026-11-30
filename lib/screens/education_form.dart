@@ -94,7 +94,6 @@ class _EducationFormPageState extends State<EducationFormPage> {
       );
       if (!mounted) return;
 
-
       setState(() {
         _isSubmitting = false;
       });

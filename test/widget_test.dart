@@ -270,14 +270,9 @@ void main() {
         await tester.ensureVisible(saveButton);
         await tester.tap(saveButton);
 
-
         await tester.pump();
-        await tester.pump(
-          const Duration(milliseconds: 100),
-        ); 
-        await tester.pump(
-          const Duration(milliseconds: 400),
-        ); 
+        await tester.pump(const Duration(milliseconds: 100));
+        await tester.pump(const Duration(milliseconds: 400));
 
         expect(authHeader, 'Token test-token-123');
         expect(postedBody, isNotNull);
