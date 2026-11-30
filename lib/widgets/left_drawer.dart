@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:myportofolio_mobile/screens/education_form.dart';
+import 'package:myportofolio_mobile/screens/education_list_screen.dart';
 import 'package:myportofolio_mobile/screens/login_screen.dart';
 import 'package:myportofolio_mobile/screens/menu.dart';
 import 'package:myportofolio_mobile/screens/project_form.dart';
@@ -99,6 +100,24 @@ class LeftDrawer extends StatelessWidget {
           ),
           ListTile(
             leading: const Icon(
+              Icons.menu_book_outlined,
+              color: Color(0xFFFF6A00),
+            ),
+            title: const Text(
+              'View Education',
+              style: TextStyle(color: Color(0xFFF3F4F6)),
+            ),
+            onTap: () {
+              Navigator.pushReplacement(
+                context,
+                MaterialPageRoute(
+                  builder: (context) => const EducationListScreen(),
+                ),
+              );
+            },
+          ),
+          ListTile(
+            leading: const Icon(
               Icons.school_outlined,
               color: Color(0xFFFF6A00),
             ),
@@ -106,7 +125,10 @@ class LeftDrawer extends StatelessWidget {
               'Add Education',
               style: TextStyle(color: Color(0xFFF3F4F6)),
             ),
-            onTap: () {
+            onTap: () async {
+              final allowed = await ensureLoggedIn(context);
+              if (!context.mounted || !allowed) return;
+
               Navigator.pushReplacement(
                 context,
                 MaterialPageRoute(

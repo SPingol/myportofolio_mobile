@@ -12,6 +12,7 @@ class MyHomePage extends StatelessWidget {
   final List<ItemHomepage> items = [
     ItemHomepage("View Projects", Icons.folder, const Color(0xFFFF6A00)),
     ItemHomepage("Add Project", Icons.add_circle, const Color(0xFF262B34)),
+    ItemHomepage("View Education", Icons.menu_book, const Color(0xFFFF6A00)),
     ItemHomepage("Add Education", Icons.school, const Color(0xFF262B34)),
     ItemHomepage("Logout", Icons.logout, const Color(0xFF9B1C1C)),
   ];
@@ -53,7 +54,6 @@ class MyHomePage extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.center,
               children: [
-                // Horizontal row showing 3 InfoCards.
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                   children: [
@@ -62,10 +62,7 @@ class MyHomePage extends StatelessWidget {
                     InfoCard(title: 'Class', content: kelas),
                   ],
                 ),
-
                 const SizedBox(height: 16.0),
-
-                // Greeting and 3-column action grid.
                 Center(
                   child: Column(
                     children: [
@@ -81,7 +78,6 @@ class MyHomePage extends StatelessWidget {
                           ),
                         ),
                       ),
-
                       GridView.count(
                         primary: false,
                         physics: const NeverScrollableScrollPhysics(),
